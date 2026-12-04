@@ -122,7 +122,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
 /* Leaflet essentials (its stylesheet cannot load from a CDN here) */
 .leaflet-tile,.leaflet-tile-container{position:absolute;left:0;top:0}
 .leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important;user-select:none;-webkit-user-select:none}
-.leaflet-tile-container img.leaflet-tile{width:257px!important;height:257px!important}
+.leaflet-tile-container img.leaflet-tile{width:1025px!important;height:1025px!important}
 #map.sat-on{background:#3b3d36}
 .leaflet-tile{visibility:hidden}.leaflet-tile-loaded{visibility:inherit}
 .leaflet-tile-pane{z-index:200}
@@ -729,7 +729,7 @@ async function start(){
  map.createPane('pins');map.getPane('pins').style.zIndex=500;
  map.createPane('me');map.getPane('me').style.zIndex=560;map.getPane('me').style.pointerEvents='none';
  const lat=D.filter(s=>s.lat!=null).map(s=>s.lat),lon=D.filter(s=>s.lat!=null).map(s=>s.lon);
- sat=L.tileLayer('sat/{z}/{x}/{y}.jpg',{minZoom:14,maxZoom:20,minNativeZoom:15,maxNativeZoom:18,keepBuffer:1,
+ sat=L.tileLayer('sat/{z}/{x}/{y}.jpg',{tileSize:1024,zoomOffset:-2,minZoom:14,maxZoom:20,minNativeZoom:15,maxNativeZoom:18,keepBuffer:1,
   bounds:[[Math.min(...lat)-.004,Math.min(...lon)-.005],[Math.max(...lat)+.004,Math.max(...lon)+.005]],
   errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
  rP=L.canvas({pane:'pins',padding:.3,tolerance:phone()?10:5});
