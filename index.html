@@ -207,7 +207,7 @@ const DO={
  CH:'New ¾″ copper from the curb stop to the foundation (9G, open cut or moled), then the inside connection with ¾″ ball valve to the meter (9H). Prove the city side is non-lead first.',
  MCH:'Full replacement: everything from the main to the curb stop (9A/9B, 9C, 9D–9F) plus curb stop to the house and the inside connection (9G, 9H).',
  PF:'Not confirmed yet. Pothole at the curb box (Item E) to check both sides, then do the matching job: main → curb, curb → house, or both.'};
-const LOC={exact:'Address match',near:'Address match (close)',approx:'Approximate – between neighbours',unfound:'Not on map'};
+const LOC={house:'On the house (Ohio address point)',exact:'Address match on the street',near:'Address match (close)',approx:'Approximate – between neighbours',unfound:'Not on map'};
 const TAGS=['Main on this side','Main across street – mole','Main ≥ 8 ft from edge – mole','Main < 8 ft – open cut','Curb box found','No curb box found','Driveway','Sidewalk','Tree / landscaping','Tight access'];
 const STAGS=['Asphalt','Concrete','Brick','Curbs','Sidewalks','Big trees','Heavy traffic','Cars parked','Narrow street','Steep yards'];
 const PLAN={loc:['road','lawn'],side:['odd','even','mid'],dist:['lt8','ge8']};
@@ -518,7 +518,7 @@ function keyHTML(){
  <div class="acts"><a class="btn pri" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-street-36x24.pdf" target="_blank" rel="noopener">Street map PDF (8 sheets, 2 MB)</a><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-aerial-36x24.pdf" target="_blank" rel="noopener">Aerial photo PDF (7 sheets, 20 MB)</a></div>
  <h3>Job type (pin colour)</h3><div class="lg">${SC.map(k=>`<span class="dot" style="--c:var(--${k.toLowerCase()})"></span><span>${LBL[k]}</span><em>${tot[k]}</em>`).join('')}</div>
  <h3>Pin style</h3><div class="lg"><span class="sym"></span><span>Placed from the address</span><em></em><span class="sym ap"></span><span>Approximate – placed between neighbours</span><em></em><span class="sym sn"></span><span>You marked it looked at</span><em></em><span class="sym" style="border-color:#e0262b;border-width:3px"></span><span>Could become main → curb → house</span><em>${D.filter(s=>s.mf).length}</em></div>
- <p class="note">Pins sit where the address falls along the street, not on the exact house. Confirm the house on site.</p>
+ <p class="note">${D.filter(s=>s.loc==='house').length} pins sit on the building's official Ohio address point (LBRS). The rest sit where the address falls along the street; confirm those on site. Each card's “Pin” line says which.</p>
  <h3>What each job is</h3><ul>${SC.map(k=>`<li><b>${LBL[k]}:</b> ${DO[k]}</li>`).join('')}</ul>
  <h3>Mole or open cut</h3>
  <p>On each street card, set where the water main is. The map then works out every house: <b>mole</b> across the road or when the main is 8 ft+ from the edge, <b>open cut</b> on the near side under 8 ft or when the main is in the tree lawn, and whether the corp stop is in the pavement (9A) or the yard (9B). A tag on one house ("Main across street – mole" etc.) overrides the street. Tap "Color: mole / open cut" to see it on the map.</p><ul>
