@@ -16,13 +16,13 @@
 :root{color-scheme:light;
 --bg:#f6f4ef;--card:#ffffff;--ink:#17181a;--muted:#5f5b54;
 --line:#dcd6ca;--ground:#e6e2d8;--road:#ffffff;--casing:#cbc4b5;
---rail:#9b9589;--water:#8ab4d6;--label:#4b463e;
+--rail:#9b9589;--water:#8ab4d6;--label:#4b463e;--lot:#ad9a7c;--lotnum:#6a5f4e;
 --mc:#1f6bd0;--ch:#e07400;--mch:#d42a2a;--pf:#7a3ac4;
 --chip:#ece8df;--mole:#0b7d80;--cut:#b9420e;--unk:#9aa0a6;--none:#d8d4cb}
 @supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
 --bg:light-dark(#f6f4ef,#131517);--card:light-dark(#ffffff,#1c1f23);--ink:light-dark(#17181a,#eceae5);--muted:light-dark(#5f5b54,#a5a29b);
 --line:light-dark(#dcd6ca,#30343a);--ground:light-dark(#e6e2d8,#191c20);--road:light-dark(#ffffff,#3b4048);--casing:light-dark(#cbc4b5,#24282d);
---rail:light-dark(#9b9589,#5d636b);--water:light-dark(#8ab4d6,#2c5574);--label:light-dark(#4b463e,#c8c4bb);
+--rail:light-dark(#9b9589,#5d636b);--water:light-dark(#8ab4d6,#2c5574);--label:light-dark(#4b463e,#c8c4bb);--lot:light-dark(#ad9a7c,#6f6758);--lotnum:light-dark(#6a5f4e,#b9b09f);
 --mc:light-dark(#1f6bd0,#4b92f0);--ch:light-dark(#e07400,#f59a2f);--mch:light-dark(#d42a2a,#f05555);--pf:light-dark(#7a3ac4,#a473e6);
 --chip:light-dark(#ece8df,#262a2f);--mole:light-dark(#0b7d80,#2bb5b8);--cut:light-dark(#b9420e,#f07a3c);--unk:light-dark(#9aa0a6,#6b7076);--none:light-dark(#d8d4cb,#43474d)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -137,9 +137,10 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
 .mseg button+button{border-left:1px solid var(--line)}
 .mseg button.on{background:var(--ink);color:var(--bg)}
 .mbtn2{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 12px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:700 15px Barlow,system-ui;box-shadow:0 2px 8px rgb(0 0 0/.28);text-decoration:none;cursor:pointer}
-.mbtn2 svg{width:20px;height:20px}.mbtn2.on{background:#1a73e8;color:#fff}
+.mbtn2 svg{width:20px;height:20px}.mbtn2.on{background:#1a73e8;color:#fff}.mbtn2.lt.on{background:var(--ink);color:var(--bg)}
 #ctx{position:absolute;z-index:1400;min-width:230px;max-width:290px;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 10px 32px rgb(0 0 0/.32);padding:6px}
 #ctx[hidden]{display:none}
+#ctx .cx{display:block;padding:2px 10px 8px;color:var(--muted);font:500 14px Barlow,system-ui}
 #ctx b{display:block;padding:8px 10px 6px;font:700 17px "Barlow Semi Condensed",sans-serif}
 #ctx a,#ctx button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--ink);text-decoration:none;text-align:left;font:500 15px Barlow,system-ui;cursor:pointer}
 #ctx a:hover,#ctx button:hover,#ctx a:focus-visible,#ctx button:focus-visible{background:var(--chip)}
@@ -377,7 +378,8 @@ const MODE={local:'Notes save on this phone only',connecting:'Connecting shared 
 let uiT=0;
 function syncUI(){if(uiT)return;uiT=setTimeout(()=>{uiT=0;const el=$('#sync');if(el){el.textContent=MODE[SY.mode];el.dataset.m=SY.mode}fillWho();if(S.tab==='notes'&&$('#pbody'))renderPanel()},60)}
 const seen=id=>!!(N.svc[id]&&N.svc[id].seen);
-const S={c:'AB',sc:new Set(SC),hide:false,sel:null,street:null,tab:'streets',sort:'n',color:'job',sat:false};
+const S={c:'AB',sc:new Set(SC),hide:false,sel:null,street:null,tab:'streets',sort:'n',color:'job',sat:false,lots:true};
+try{S.lots=localStorage.getItem('niles-lots')!=='0'}catch(e){}
 /* GPS works only on a normal web address: claude.ai pages are not allowed to read location */
 const ON_CLAUDE=/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
 const GPS_URL='https://xironskier05x.github.io/niles-lslr-map/';
@@ -390,7 +392,7 @@ const css=v=>{probe.style.color='var('+v+')';return getComputedStyle(probe).colo
 let P={};const pal=()=>{P={ink:css('--ink'),mc:css('--mc'),ch:css('--ch'),mch:css('--mch'),pf:css('--pf'),mole:css('--mole'),cut:css('--cut'),'?':css('--unk'),none:css('--none')}};
 const num=a=>parseInt(a,10)||0;
 const vis=s=>(S.c==='AB'||s.c===S.c)&&S.sc.has(s.s)&&!(S.hide&&seen(s.id));
-const prog=t=>{$('#prog').textContent=t};
+const prog=t=>{const e=$('#prog');if(e)e.textContent=t};
 
 async function getJSON(url,label){
  if(window.NILES&&window.NILES[url])return window.NILES[url];
@@ -421,6 +423,66 @@ function styleStreets(){
   else{w.line.setStyle({color:road,weight:RW[w.k]*f,lineCap:'round',lineJoin:'round'});if(w.cas)w.cas.setStyle({color:cas,weight:RW[w.k]*f+2,lineCap:'round',lineJoin:'round'})}
  }
 }
+/* ---- lot lines (county parcels) + house numbers (Ohio LBRS 911 address points), drawn on their own canvas ---- */
+let LOTS=null,lotc,lotx;const LOTZ=16,NUMZ=17,MR=6378137,MK=Math.PI/180;
+const mx=lon=>MR*lon*MK,my=lat=>MR*Math.log(Math.tan(Math.PI/4+lat*MK/2));
+function decodeLots(d){
+ if(!d||!Array.isArray(d.lots)||!Array.isArray(d.lab)||!Array.isArray(d.o))throw new Error('lots data');
+ const q=Number(d.q)||1e5,la0=Number(d.o[0]),lo0=Number(d.o[1]),lots=[],lab=[];
+ for(const l of d.lots){if(!Array.isArray(l))continue;const rings=[];let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
+  for(let r=1;r<l.length;r++){const f=l[r];if(!Array.isArray(f)||f.length<6)continue;const a=new Float64Array(f.length);let A=0,B=0;
+   for(let i=0;i<f.length;i+=2){A+=Number(f[i])||0;B+=Number(f[i+1])||0;const X=mx(lo0+B/q),Y=my(la0+A/q);a[i]=X;a[i+1]=Y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+   rings.push(a)}
+  if(rings.length)lots.push({id:String(l[0]||''),rings,x0,y0,x1,y1})}
+ for(const t of d.lab){if(Array.isArray(t)&&typeof t[2]==='string')lab.push({x:mx(lo0+Number(t[1])/q),y:my(la0+Number(t[0])/q),t:t[2].slice(0,16)})}
+ return {lots,lab}}
+async function loadLots(){
+ try{LOTS=decodeLots(await getJSON('lots.json','Lot lines'));drawLots()}
+ catch(e){LOTS=null;if(S.lots)toast('Lot lines did not load. Reload the page to try again.')}
+}
+function lotView(){ // container pixels from web-mercator metres at the current view
+ const c=map.getCenter(),p=map.latLngToContainerPoint(c),k=256*Math.pow(2,map.getZoom())/(2*Math.PI*MR);
+ return {k,cx:mx(c.lng),cy:my(c.lat),px:p.x,py:p.y}}
+function lotAt(lat,lon){
+ if(!LOTS)return null;const X=mx(lon),Y=my(lat);
+ for(const l of LOTS.lots){if(X<l.x0||X>l.x1||Y<l.y0||Y>l.y1)continue;let c=false;
+  for(const a of l.rings)for(let i=0,j=a.length-2;i<a.length;j=i,i+=2){const yi=a[i+1],yj=a[j+1];if((yi>Y)!==(yj>Y)&&X<(a[j]-a[i])*(Y-yi)/(yj-yi)+a[i])c=!c}
+  if(c)return l}
+ return null}
+function drawLots(){
+ if(!lotc)return;
+ const z=map.getZoom(),sz=map.getSize(),pad=.25,dpr=Math.min(window.devicePixelRatio||1,2);
+ const w=Math.round(sz.x*(1+2*pad)),h=Math.round(sz.y*(1+2*pad)),off=L.point(-sz.x*pad,-sz.y*pad);
+ if(lotc.width!==Math.round(w*dpr)||lotc.height!==Math.round(h*dpr)){lotc.width=Math.round(w*dpr);lotc.height=Math.round(h*dpr);lotc.style.width=w+'px';lotc.style.height=h+'px'}
+ lotc.style.visibility='visible';
+ L.DomUtil.setPosition(lotc,map.containerPointToLayerPoint(off));
+ const g=lotx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ if(!S.lots||!LOTS||z<LOTZ)return;
+ g.translate(-off.x,-off.y);
+ const v=lotView(),k=v.k,X=x=>v.px+(x-v.cx)*k,Y=y=>v.py-(y-v.cy)*k;
+ const bx0=v.cx+(off.x-v.px)/k,bx1=v.cx+(sz.x-off.x-v.px)/k,by1=v.cy-(off.y-v.py)/k,by0=v.cy-(sz.y-off.y-v.py)/k;
+ g.beginPath();
+ for(const l of LOTS.lots){if(l.x1<bx0||l.x0>bx1||l.y1<by0||l.y0>by1)continue;
+  for(const a of l.rings){g.moveTo(X(a[0]),Y(a[1]));for(let i=2;i<a.length;i+=2)g.lineTo(X(a[i]),Y(a[i+1]));g.closePath()}}
+ g.lineWidth=z>=18?1.4:z>=17?1.1:.8;g.strokeStyle=S.sat?'rgba(255,214,64,.85)':css('--lot');g.lineJoin='round';g.stroke();
+ if(z<NUMZ)return;
+ const fs=z>=19?14:z>=18?12.5:11;g.font='600 '+fs+'px "Barlow Semi Condensed", system-ui, sans-serif';
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+ g.strokeStyle=S.sat?'rgba(0,0,0,.8)':css('--ground');g.lineWidth=3;g.fillStyle=S.sat?'#fff':css('--lotnum');
+ const cell=96,grid=new Map(),hh=fs/2+2;
+ for(const t of LOTS.lab){if(t.x<bx0||t.x>bx1||t.y<by0||t.y>by1)continue;
+  const x=X(t.x),y=Y(t.y),hw=g.measureText(t.t).width/2+3;
+  const gx=Math.floor(x/cell),gy=Math.floor(y/cell);let hit=false;
+  for(let i=gx-1;i<=gx+1&&!hit;i++)for(let j=gy-1;j<=gy+1&&!hit;j++){const b=grid.get(i+','+j);if(b)for(const o of b)if(Math.abs(o.x-x)<o.w+hw&&Math.abs(o.y-y)<2*hh){hit=true;break}}
+  if(hit)continue;
+  const key=gx+','+gy;(grid.get(key)||grid.set(key,[]).get(key)).push({x,y,w:hw});
+  g.strokeText(t.t,x,y);g.fillText(t.t,x,y)}
+}
+function setLots(on){
+ S.lots=on;try{localStorage.setItem('niles-lots',on?'1':'0')}catch(e){}
+ const b=$('#lotBtn');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+ if(on&&!LOTS)toast('Loading lot lines…');else if(on&&map.getZoom()<LOTZ)toast('Zoom in to street level to see lot lines and house numbers.');
+ drawLots()}
 function drawLabels(){
  const z=map.getZoom(),sz=map.getSize(),pad=.3,dpr=Math.min(window.devicePixelRatio||1,2);
  const w=Math.round(sz.x*(1+2*pad)),h=Math.round(sz.y*(1+2*pad)),off=L.point(-sz.x*pad,-sz.y*pad);
@@ -518,6 +580,7 @@ function keyHTML(){
  <div class="acts"><a class="btn pri" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-street-36x24.pdf" target="_blank" rel="noopener">Street map PDF (9 sheets, 2 MB)</a><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-aerial-36x24.pdf" target="_blank" rel="noopener">Aerial photo PDF (8 sheets, 25 MB)</a></div>
  <p>Cheat sheet (job types, mole rules, bid quantities, questions for the city):</p>
  <div class="acts"><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-cheat-sheet-11x17.pdf" target="_blank" rel="noopener">Cheat sheet 11 × 17 (1 page)</a><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-cheat-sheet.pdf" target="_blank" rel="noopener">Cheat sheet letter (2 pages)</a></div>
+ <h3>Lot lines &amp; house numbers</h3><p class="note">Zoom in to street level to see the county lot lines and the 911 house number on every lot near the job (yellow lines on satellite). Turn them on or off with <b>Lots &amp; #s</b> on the map. Right-click a lot (press and hold on a phone) for its county parcel number. These are tax-map lines: good for telling which lot is which, not survey-exact.</p>
  <h3>Job type (pin colour)</h3><div class="lg">${SC.map(k=>`<span class="dot" style="--c:var(--${k.toLowerCase()})"></span><span>${LBL[k]}</span><em>${tot[k]}</em>`).join('')}</div>
  <h3>Pin style</h3><div class="lg"><span class="sym"></span><span>Placed from the address</span><em></em><span class="sym ap"></span><span>Approximate – placed between neighbours</span><em></em><span class="sym sn"></span><span>You marked it looked at</span><em></em><span class="sym" style="border-color:#e0262b;border-width:3px"></span><span>Could become main → curb → house</span><em>${D.filter(s=>s.mf).length}</em></div>
  <p class="note">${D.filter(s=>s.loc==='house').length} pins sit on the building's official Ohio address point (LBRS). The rest sit where the address falls along the street; confirm those on site. Each card's “Pin” line says which.</p>
@@ -651,6 +714,7 @@ function showCtx(pt,lat,lon,s){
   `<a role="menuitem" href="${esc(gStreet(lat,lon))}" target="_blank" rel="noopener">Google Street View</a>`+
   `<a role="menuitem" href="${esc(gSat(lat,lon))}" target="_blank" rel="noopener">Google Maps satellite</a>`+
   (s?`<a role="menuitem" href="${esc(gDir(s.q))}" target="_blank" rel="noopener">Directions</a><button role="menuitem" type="button" data-ctxopen="${esc(s.id)}">Open the card</button>`:'');
+ const lot=lotAt(lat,lon);if(lot&&lot.id)el.querySelector('b').insertAdjacentHTML('afterend',`<span class="cx">County parcel ${esc(lot.id)}</span>`);
  el.hidden=false;
  const W=el.parentElement.clientWidth,H=el.parentElement.clientHeight;
  el.style.left=Math.max(8,Math.min(pt.x+6,W-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(pt.y+6,H-el.offsetHeight-8))+'px';
@@ -661,16 +725,19 @@ function meters(a,b){const k=Math.PI/180,x=(b[1]-a[1])*k*Math.cos((a[0]+b[0])/2*
 function distTxt(m){const ft=m*3.281;return ft<1000?Math.round(ft/10)*10+' ft':(m/1609.34).toFixed(1)+' mi'}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},6000)}
 const ICON_SAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>';
+const ICON_LOT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h18v16H3z"/><path d="M12 4v16M3 12h9"/></svg>';
 const ICON_ME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
 function addControls(){
  const C=L.Control.extend({options:{position:'topleft'},onAdd(){
   const d=L.DomUtil.create('div','mctl');
   d.innerHTML=`<div class="mseg" role="group" aria-label="Map style"><button type="button" data-base="map" class="on" aria-pressed="true">Map</button><button type="button" data-base="sat" aria-pressed="false">Satellite</button></div>`+
+   `<button type="button" class="mbtn2 lt${S.lots?' on':''}" id="lotBtn" aria-pressed="${S.lots}" title="County lot lines and 911 house numbers (zoom in to see them)">${ICON_LOT}<span>Lots &amp; #s</span></button>`+
    (canGPS?`<button type="button" class="mbtn2" id="meBtn" aria-pressed="false">${ICON_ME}<span>My location</span></button>`
    :ON_CLAUDE?`<a class="mbtn2" id="meLink" href="${GPS_URL}" target="_blank" rel="noopener" title="claude.ai can't use GPS: this opens the GPS map at the same spot">${ICON_ME}<span>My location</span></a>`:'');
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
  map.addControl(new C());
  document.querySelector('.mseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSat(b.dataset.base==='sat')});
+ $('#lotBtn').addEventListener('click',()=>setLots(!S.lots));
  if($('#meBtn'))$('#meBtn').addEventListener('click',meClick);
  if($('#meLink')){const upd=()=>{const c=map.getCenter();$('#meLink').href=GPS_URL+'?v='+c.lat.toFixed(5)+','+c.lng.toFixed(5)+','+map.getZoom()};map.on('moveend',upd);upd()}
 }
@@ -678,7 +745,7 @@ function setSat(on){
  S.sat=on;for(const b of document.querySelectorAll('.mseg button')){const o=(b.dataset.base==='sat')===on;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}
  map.getContainer().classList.toggle('sat-on',on);
  if(on)sat.addTo(map);else sat.remove();
- styleStreets();drawLabels();
+ styleStreets();drawLabels();drawLots();
 }
 function meClick(){
  if(!ME.on){startGPS();return}
@@ -703,7 +770,7 @@ function startGPS(){
 }
 function stopGPS(){if(ME.watch!=null)navigator.geolocation.clearWatch(ME.watch);ME.watch=null;ME.on=false;ME.follow=false;ME.pos=null;
  if(ME.dot){ME.dot.remove();ME.ring.remove();ME.halo.remove();ME.dot=ME.ring=ME.halo=null}if(S.sort==='d')S.sort='n';meBtnUI();renderPanel()}
-function restyleAll(){pal();styleStreets();for(const s of D)if(s.on)s.m.setStyle(pinStyle(s));if(halo)halo.setStyle({color:P.ink});drawLabels()}
+function restyleAll(){pal();styleStreets();for(const s of D)if(s.on)s.m.setStyle(pinStyle(s));if(halo)halo.setStyle({color:P.ink});drawLabels();drawLots()}
 
 function bind(){
  $('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -760,11 +827,12 @@ async function start(){
  for(const t of Object.values(ST))t.items.sort((a,b)=>num(a.a)-num(b.a)||a.a.localeCompare(b.a));
  pal();
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:20,zoomSnap:.5,preferCanvas:true});
- map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('Streets © OpenStreetMap contributors · Imagery USGS/USDA NAIP · Pins: US Census');
+ map.attributionControl.setPrefix(false);map.attributionControl.addAttribution('Streets © OpenStreetMap contributors · Imagery USGS/USDA NAIP · Lots: Trumbull County · House numbers & pins: Ohio LBRS');
  L.control.zoom({position:'topleft'}).addTo(map);
  rS=L.canvas({padding:.5});
  map.createPane('labels');const lp=map.getPane('labels');lp.style.zIndex=550;lp.style.pointerEvents='none';
  map.createPane('pins');map.getPane('pins').style.zIndex=500;
+ map.createPane('lots');const lotp=map.getPane('lots');lotp.style.zIndex=450;lotp.style.pointerEvents='none';
  map.createPane('me');map.getPane('me').style.zIndex=560;map.getPane('me').style.pointerEvents='none';
  const lat=D.filter(s=>s.lat!=null).map(s=>s.lat),lon=D.filter(s=>s.lat!=null).map(s=>s.lon);
  const GIF='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',SB=[[Math.min(...lat)-.006,Math.min(...lon)-.008],[Math.max(...lat)+.006,Math.max(...lon)+.008]];
@@ -779,10 +847,11 @@ async function start(){
   else if(w.k===o)w.line.addTo(map)}}
  for(const w of W){if(w.k>2||!w.n)continue;const t=short(w.n);for(let i=0;i<w.ll.length-1;i++)cands.push({t,a:w.ll[i],b:w.ll[i+1],k:w.k})}
  lc=document.createElement('canvas');lc.className='leaflet-zoom-hide';lp.appendChild(lc);lctx=lc.getContext('2d');
+ lotc=document.createElement('canvas');lotc.className='leaflet-zoom-hide';lotp.appendChild(lotc);lotx=lotc.getContext('2d');
  for(const s of D){if(typeof s.lat!=='number'||typeof s.lon!=='number'){s.lat=null;continue}s.m=L.circleMarker([s.lat,s.lon],{renderer:rP});s.m.on('click',e=>{L.DomEvent.stopPropagation(e);hideCtx();openSvc(s.id,false)});s.m.on('contextmenu',e=>{L.DomEvent.stop(e);showCtx(e.containerPoint,s.lat,s.lon,s)})}
  halo=L.circleMarker([0,0],{renderer:rP,fill:false,weight:3,interactive:false});
  map.on('zoomend',()=>{styleStreets();for(const s of D)if(s.on)s.m.setRadius(R(map.getZoom()));if(halo)halo.setRadius(R(map.getZoom())+6)});
- map.on('moveend resize',drawLabels);map.on('dragstart',()=>{if(ME.follow){ME.follow=false;meBtnUI()}});map.on('zoomstart',()=>{lc.style.visibility='hidden'});
+ map.on('moveend resize',drawLabels);map.on('moveend resize',drawLots);map.on('dragstart',()=>{if(ME.follow){ME.follow=false;meBtnUI()}});map.on('zoomstart',()=>{lc.style.visibility='hidden';lotc.style.visibility='hidden'});
  map.on('click',()=>{if(!$('#ctx').hidden){hideCtx();return}if(!$('#sheet').hidden&&!S.street)hideSheet();$('#res').hidden=true});
  map.on('contextmenu',e=>showCtx(e.containerPoint,e.latlng.lat,e.latlng.lng,null));
  map.on('movestart zoomstart',hideCtx);
@@ -796,6 +865,7 @@ async function start(){
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawLabels);
  drawLabels();
  initSync();
+ loadLots();
 }
 start().catch(err=>{$('#loading').innerHTML='Could not load the job data.<small>'+esc(err.message)+'</small>'});
 }
