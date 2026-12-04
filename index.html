@@ -514,8 +514,8 @@ function keyHTML(){
  const off=D.filter(s=>s.lat==null);
  return `<div class="key">
  <h3>Printable maps (36 × 24 in)</h3>
- <p>For a plotter or big office printer. Sheet 1 is the whole job with numbered boxes; sheets 2–8 are detail sheets at 1 in = 200 ft with every house number.</p>
- <div class="acts"><a class="btn pri" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-street-36x24.pdf" target="_blank" rel="noopener">Street map PDF (8 sheets, 2 MB)</a><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-aerial-36x24.pdf" target="_blank" rel="noopener">Aerial photo PDF (7 sheets, 20 MB)</a></div>
+ <p>For a plotter or big office printer. Sheet 1 is the whole job with numbered boxes; sheets 2–8 are detail sheets at 1 in = 200 ft with every house number; sheet 9 shows each scattered stop in its own panel.</p>
+ <div class="acts"><a class="btn pri" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-street-36x24.pdf" target="_blank" rel="noopener">Street map PDF (9 sheets, 2 MB)</a><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-aerial-36x24.pdf" target="_blank" rel="noopener">Aerial photo PDF (8 sheets, 25 MB)</a></div>
  <p>Cheat sheet (job types, mole rules, bid quantities, questions for the city):</p>
  <div class="acts"><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-cheat-sheet-11x17.pdf" target="_blank" rel="noopener">Cheat sheet 11 × 17 (1 page)</a><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-cheat-sheet.pdf" target="_blank" rel="noopener">Cheat sheet letter (2 pages)</a></div>
  <h3>Job type (pin colour)</h3><div class="lg">${SC.map(k=>`<span class="dot" style="--c:var(--${k.toLowerCase()})"></span><span>${LBL[k]}</span><em>${tot[k]}</em>`).join('')}</div>
