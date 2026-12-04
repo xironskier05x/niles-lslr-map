@@ -405,7 +405,8 @@ async function getJSON(url,label){
 const R=z=>z<13?2.5:z<14?3.5:z<15?4.5:z<16?5.5:z<17?6.5:z<18?7.5:9;
 function pinStyle(s){
  const z=map.getZoom(),sn=seen(s.id);
- return {radius:R(z),color:sn?P.ink:'#ffffff',weight:sn?3:1.4,opacity:1,fillColor:S.color==='method'?P[method(s).k]:P[s.s.toLowerCase()],fillOpacity:s.loc==='approx'?.45:.95,dashArray:s.loc==='approx'?'3 2':null};
+ const mf=s.mf&&!sn;
+ return {radius:R(z),color:sn?P.ink:mf?'#e0262b':'#ffffff',weight:sn?3:mf?2.6:1.4,opacity:1,fillColor:S.color==='method'?P[method(s).k]:P[s.s.toLowerCase()],fillOpacity:s.loc==='approx'?.45:.95,dashArray:s.loc==='approx'?'3 2':null};
 }
 function short(n){return n.replace(/\bAvenue\b/,'Ave').replace(/\bStreet\b/,'St').replace(/\bRoad\b/,'Rd').replace(/\bDrive\b/,'Dr').replace(/\bBoulevard\b/,'Blvd').replace(/\bCourt\b/,'Ct').replace(/\bLane\b/,'Ln')
  .replace(/ Southeast$/,' SE').replace(/ Northeast$/,' NE').replace(/ Southwest$/,' SW').replace(/ Northwest$/,' NW').replace(/^North /,'N ').replace(/^South /,'S ').replace(/^East /,'E ').replace(/^West /,'W ')}
@@ -512,8 +513,11 @@ function keyHTML(){
  const tot={};for(const s of D)tot[s.s]=(tot[s.s]||0)+1;
  const off=D.filter(s=>s.lat==null);
  return `<div class="key">
+ <h3>Printable maps (36 × 24 in)</h3>
+ <p>For a plotter or big office printer. Sheet 1 is the whole job with numbered boxes; sheets 2–8 are detail sheets at 1 in = 200 ft with every house number.</p>
+ <div class="acts"><a class="btn pri" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-street-36x24.pdf" target="_blank" rel="noopener">Street map PDF (8 sheets, 2 MB)</a><a class="btn" href="https://xironskier05x.github.io/niles-lslr-map/print/niles-lslr-print-aerial-36x24.pdf" target="_blank" rel="noopener">Aerial photo PDF (7 sheets, 20 MB)</a></div>
  <h3>Job type (pin colour)</h3><div class="lg">${SC.map(k=>`<span class="dot" style="--c:var(--${k.toLowerCase()})"></span><span>${LBL[k]}</span><em>${tot[k]}</em>`).join('')}</div>
- <h3>Pin style</h3><div class="lg"><span class="sym"></span><span>Placed from the address</span><em></em><span class="sym ap"></span><span>Approximate – placed between neighbours</span><em></em><span class="sym sn"></span><span>You marked it looked at</span><em></em></div>
+ <h3>Pin style</h3><div class="lg"><span class="sym"></span><span>Placed from the address</span><em></em><span class="sym ap"></span><span>Approximate – placed between neighbours</span><em></em><span class="sym sn"></span><span>You marked it looked at</span><em></em><span class="sym" style="border-color:#e0262b;border-width:3px"></span><span>Could become main → curb → house</span><em>${D.filter(s=>s.mf).length}</em></div>
  <p class="note">Pins sit where the address falls along the street, not on the exact house. Confirm the house on site.</p>
  <h3>What each job is</h3><ul>${SC.map(k=>`<li><b>${LBL[k]}:</b> ${DO[k]}</li>`).join('')}</ul>
  <h3>Mole or open cut</h3>
@@ -524,6 +528,7 @@ function keyHTML(){
  <li>Curb → house (9G) can be open cut or moled.</li>
  <li>Walk/curb replacement is limited to a 6′×5′ walk section and 5′ of curb per service (14A/14B).</li></ul>
  <h3>Watch for</h3><ul>
+ <li><b>Main → curb → house is only ${D.filter(s=>s.s==='MCH').length} in the book</b> (known lead both sides, all Contract A), but the bid carries <b>104 (A) and 73 (B)</b> inside connections (9H). Known house-side work today is ${D.filter(s=>s.c==='A'&&(s.s==='MCH'||s.s==='CH')).length} (A) and ${D.filter(s=>s.c==='B'&&(s.s==='MCH'||s.s==='CH')).length} (B). The rest should come from galvanized house lines, unknown city sides (red-ringed pins) and pothole results.</li>
  <li><b>${D.filter(s=>/galvanized behind/.test(s.n)).length}</b> main → curb jobs have a galvanized house side. These may become full replacements, so ask the city.</li>
  <li><b>${D.filter(s=>/verify it is non-lead/.test(s.n)).length}</b> curb → house jobs have an unknown city side. If it turns out to be lead, it's a full replacement.</li>
  <li>The book lists 153 likely-lead services in Contract A, but its summary and bid Item E say 143.</li>
@@ -749,7 +754,7 @@ async function start(){
  if(!window.L){$('#loading').innerHTML='The map library did not load.<small>Check your signal and reload the page.</small>';return}
  prog('Services…');D=(await getJSON('services.json','Services')).filter(s=>s&&typeof s.id==='string'&&s.id!=='__proto__'&&SC.includes(s.s)&&(s.c==='A'||s.c==='B')&&typeof s.a==='string'&&typeof s.st==='string');
  prog('Streets…');W=await getJSON('streets.json','Streets');
- for(const s of D){s.p=Number(s.p)||0;byId[s.id]=s;(ST[s.st]=ST[s.st]||{name:s.st,items:[]}).items.push(s)}
+ for(const s of D){s.p=Number(s.p)||0;s.mf=/galvanized behind|verify it is non-lead/.test(s.n);byId[s.id]=s;(ST[s.st]=ST[s.st]||{name:s.st,items:[]}).items.push(s)}
  for(const t of Object.values(ST))t.items.sort((a,b)=>num(a.a)-num(b.a)||a.a.localeCompare(b.a));
  pal();
  map=L.map('map',{zoomControl:false,minZoom:11,maxZoom:20,zoomSnap:.5,preferCanvas:true});
