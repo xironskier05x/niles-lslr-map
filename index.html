@@ -207,7 +207,7 @@ const DO={
  CH:'New ¾″ copper from the curb stop to the foundation (9G, open cut or moled), then the inside connection with ¾″ ball valve to the meter (9H). Prove the city side is non-lead first.',
  MCH:'Full replacement: everything from the main to the curb stop (9A/9B, 9C, 9D–9F) plus curb stop to the house and the inside connection (9G, 9H).',
  PF:'Not confirmed yet. Pothole at the curb box (Item E) to check both sides, then do the matching job: main → curb, curb → house, or both.'};
-const LOC={house:'On the house (Ohio address point)',exact:'Address match on the street',near:'Address match (close)',approx:'Approximate – between neighbours',unfound:'Not on map'};
+const LOC={house:'On the lot (Ohio address point)',parcel:'On the lot (county parcel)',exact:'Address match on the street',near:'Address match (close)',approx:'Approximate – between neighbours',unfound:'Not on map'};
 const TAGS=['Main on this side','Main across street – mole','Main ≥ 8 ft from edge – mole','Main < 8 ft – open cut','Curb box found','No curb box found','Driveway','Sidewalk','Tree / landscaping','Tight access'];
 const STAGS=['Asphalt','Concrete','Brick','Curbs','Sidewalks','Big trees','Heavy traffic','Cars parked','Narrow street','Steep yards'];
 const PLAN={loc:['road','lawn'],side:['odd','even','mid'],dist:['lt8','ge8']};
@@ -535,7 +535,7 @@ function keyHTML(){
  <li><b>${D.filter(s=>/verify it is non-lead/.test(s.n)).length}</b> curb → house jobs have an unknown city side. If it turns out to be lead, it's a full replacement.</li>
  <li>The book lists 153 likely-lead services in Contract A, but its summary and bid Item E say 143.</li>
  <li><b>${new Set(D.filter(s=>/Also listed under|Listed twice/.test(s.n)).map(s=>num(s.a)+' '+s.st)).size}</b> addresses are listed more than once in the book (for example under both known lead and likely lead), which can inflate quantities. Each card says where.</li>
- <li><b>${D.filter(s=>/no N\/S\/E\/W|exists on/.test(s.n)).length}</b> addresses don't say N/S/E/W where both exist: ${D.filter(s=>/exists on/.test(s.n)&&s.lat==null).length} are off the map until confirmed, the rest say on their card which way the pin went.</li>
+ <li><b>${D.filter(s=>/no N\/S\/E\/W|exists on|have only/.test(s.n)).length}</b> addresses don't say N/S/E/W in the book. Each card says which way the pin went and why (most follow Ohio's address points).</li>
  <li>Addresses came from a scanned book read by computer. Check the spec book page shown on each card if a number looks off.</li></ul>
  <h3>Not on the map (${off.length})</h3><ul class="list">${off.map(s=>`<li><button data-id="${esc(s.id)}"><span class="dot" style="--c:var(--${s.s.toLowerCase()})"></span>${esc(s.a)}<small>${esc(s.c)} · p.${Number(s.p)}</small></button></li>`).join('')}</ul>
  <p class="note">"?" = the book lists house no. −9 (no number in the city's records). Find it on site.</p>
