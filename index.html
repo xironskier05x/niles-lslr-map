@@ -130,6 +130,19 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
 .leaflet-bar button:last-child,.leaflet-bar a.mbtn:last-child{border-bottom:0}
 .leaflet-bar button.on{background:var(--mc);color:#fff}
 .leaflet-bar svg{width:22px;height:22px}
+
+.mctl{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.mseg{display:flex;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgb(0 0 0/.28)}
+.mseg button{height:42px;padding:0 14px;border:0;background:var(--card);color:var(--ink);font:700 15px Barlow,system-ui;cursor:pointer}
+.mseg button+button{border-left:1px solid var(--line)}
+.mseg button.on{background:var(--ink);color:var(--bg)}
+.mbtn2{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 12px;border:0;border-radius:10px;background:var(--card);color:var(--ink);font:700 15px Barlow,system-ui;box-shadow:0 2px 8px rgb(0 0 0/.28);text-decoration:none;cursor:pointer}
+.mbtn2 svg{width:20px;height:20px}.mbtn2.on{background:#1a73e8;color:#fff}
+#ctx{position:absolute;z-index:1400;min-width:230px;max-width:290px;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 10px 32px rgb(0 0 0/.32);padding:6px}
+#ctx[hidden]{display:none}
+#ctx b{display:block;padding:8px 10px 6px;font:700 17px "Barlow Semi Condensed",sans-serif}
+#ctx a,#ctx button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--ink);text-decoration:none;text-align:left;font:500 15px Barlow,system-ui;cursor:pointer}
+#ctx a:hover,#ctx button:hover,#ctx a:focus-visible,#ctx button:focus-visible{background:var(--chip)}
 #toast{position:absolute;z-index:1300;left:50%;top:10px;transform:translateX(-50%);max-width:min(92%,420px);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;font-size:14px;box-shadow:0 4px 16px rgb(0 0 0/.3)}
 #toast[hidden]{display:none}
 .leaflet-pane,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-layer{position:absolute;left:0;top:0}
@@ -172,7 +185,7 @@ textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:1
   <button class="chip" id="hideSeen" aria-pressed="false">Hide looked at</button>
   <button class="chip" id="colorMode" aria-pressed="false">Color: mole / open cut</button>
  </div>
- <div class="mapw"><div id="map"></div><div id="toast" hidden role="status"></div><div id="mlegend" hidden><span class="dot" style="--c:var(--mole)"></span>Mole (9D)<span class="dot" style="--c:var(--cut)"></span>Open cut (9E/9F)<span class="dot" style="--c:var(--unk)"></span>Main not set yet<span class="dot" style="--c:var(--none)"></span>No main work</div><div id="loading">Loading the job map…<small id="prog">Getting ready</small></div></div>
+ <div class="mapw"><div id="map"></div><div id="toast" hidden role="status"></div><div id="ctx" hidden role="menu"></div><div id="mlegend" hidden><span class="dot" style="--c:var(--mole)"></span>Mole (9D)<span class="dot" style="--c:var(--cut)"></span>Open cut (9E/9F)<span class="dot" style="--c:var(--unk)"></span>Main not set yet<span class="dot" style="--c:var(--none)"></span>No main work</div><div id="loading">Loading the job map…<small id="prog">Getting ready</small></div></div>
  <aside class="panel" id="panel" aria-label="Streets, key and notes">
   <div class="ph"><h3 id="ptitle">Streets</h3><button class="x" id="pclose" aria-label="Close">×</button></div>
   <div class="tabs" role="tablist"><button role="tab" data-tab="streets" class="on">Streets</button><button role="tab" data-tab="key">Key &amp; rules</button><button role="tab" data-tab="notes">Notes</button></div>
@@ -399,9 +412,9 @@ function short(n){return n.replace(/\bAvenue\b/,'Ave').replace(/\bStreet\b/,'St'
 
 function styleStreets(){
  const z=map.getZoom(),f=z>=17?1.5:z>=16?1.2:z>=15?1:z>=14?.7:.45;
- const road=css('--road'),cas=css('--casing'),rail=css('--rail'),water=css('--water'),RW=[7,6,4.5,2],hide=S.sat&&z>=14;
+ const road=css('--road'),cas=css('--casing'),rail=css('--rail'),water=css('--water'),RW=[7,6,4.5,2],hide=S.sat&&z>=15,op=S.sat?.35:1;
  if(hide){for(const w of W){w.line.setStyle({opacity:0});if(w.cas)w.cas.setStyle({opacity:0})}return}
- for(const w of W){w.line.setStyle({opacity:1});if(w.cas)w.cas.setStyle({opacity:1});
+ for(const w of W){w.line.setStyle({opacity:op});if(w.cas)w.cas.setStyle({opacity:S.sat?0:1});
   if(w.k===5)w.line.setStyle({color:water,weight:2.5*Math.max(f,.7)});
   else if(w.k===4)w.line.setStyle({color:rail,weight:1.5,dashArray:'6 5'});
   else{w.line.setStyle({color:road,weight:RW[w.k]*f,lineCap:'round',lineJoin:'round'});if(w.cas)w.cas.setStyle({color:cas,weight:RW[w.k]*f+2,lineCap:'round',lineJoin:'round'})}
@@ -417,7 +430,7 @@ function drawLabels(){
  if(z<14.5)return;
  g.translate(-off.x,-off.y);
  const fs=z>=17?14:12.5;g.font='600 '+fs+'px "Barlow Semi Condensed", system-ui, sans-serif';
- g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const satOn=S.sat&&z>=14;g.strokeStyle=satOn?'rgba(0,0,0,.75)':css('--ground');g.lineWidth=satOn?3.5:4;g.fillStyle=satOn?'#fff':css('--label');
+ g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';const satOn=S.sat;g.strokeStyle=satOn?'rgba(0,0,0,.75)':css('--ground');g.lineWidth=satOn?3.5:4;g.fillStyle=satOn?'#fff':css('--label');
  const placed=[],bb=map.getBounds().pad(pad),live=[],tw={},pr=R(z)+2,pins=[];
  for(const s of D)if(s.on&&bb.contains([s.lat,s.lon])){const p=map.latLngToContainerPoint([s.lat,s.lon]);pins.push(p.x,p.y)}
  for(const c of cands){
@@ -519,8 +532,9 @@ function keyHTML(){
  <li>Addresses came from a scanned book read by computer. Check the spec book page shown on each card if a number looks off.</li></ul>
  <h3>Not on the map (${off.length})</h3><ul class="list">${off.map(s=>`<li><button data-id="${esc(s.id)}"><span class="dot" style="--c:var(--${s.s.toLowerCase()})"></span>${esc(s.a)}<small>${esc(s.c)} · p.${Number(s.p)}</small></button></li>`).join('')}</ul>
  <p class="note">"?" = the book lists house no. −9 (no number in the city's records). Find it on site.</p>
- <p class="note">${canGPS?'Location: tap the target button on the map (your phone asks permission once).':ON_CLAUDE?'Location: claude.ai pages can\'t read GPS. The target button on the map opens the GPS copy of this map at the same spot.':''}</p>
- <p class="note">Satellite: USGS / USDA NAIP aerial photos (public domain), job area only; zoom in to see them. Streets © OpenStreetMap contributors. Pins: US Census geocoder. Source: City of Niles 2027 LSLR spec book pp.119–151.</p></div>`;
+ <p class="note">Right-click a pin (long-press on a phone) for Google Street View, Google satellite or directions to that house. Right-click empty map for Street View of that spot.</p>
+ <p class="note">${canGPS?'Location: tap “My location” on the map (your phone asks permission once).':ON_CLAUDE?'Location: claude.ai pages can\'t read GPS. “My location” on the map opens the GPS copy of this map at the same spot.':''}</p>
+ <p class="note">Satellite: tap “Satellite” on the map. USGS / USDA NAIP aerial photos (public domain, 2025), sharpest close to the services. Streets © OpenStreetMap contributors. Pins: US Census geocoder. Source: City of Niles 2027 LSLR spec book pp.119–151.</p></div>`;
 }
 function notesHTML(){
  const ids=Object.keys(N.svc).filter(id=>own(byId,id)&&(N.svc[id].seen||N.svc[id].note||N.svc[id].tags.length));
@@ -577,7 +591,7 @@ function renderSvc(s){
  <p class="do" style="${c}">${DO[s.s]}</p>
  <p class="meth" id="meth">${methHTML(s)}</p>
  ${s.n?`<ul class="warn">${s.n.split('|').map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
- <div class="acts"><a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Directions in Google Maps</a>
+ <div class="acts"><a class="btn pri" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(s.q)}" target="_blank" rel="noopener">Directions</a>${s.lat!=null?`<a class="btn" href="${esc(gStreet(s.lat,s.lon))}" target="_blank" rel="noopener">Street View</a>`:''}
  <button class="btn${r.seen?' on':''}" data-act="seen" aria-pressed="${r.seen}">${r.seen?'✓ Looked at':'Mark looked at'}</button></div>
  <div class="tags">${TAGS.map(t=>`<button class="tag${r.tags.includes(t)?' on':''}" data-tag="${esc(t)}" aria-pressed="${r.tags.includes(t)}">${esc(t)}</button>`).join('')}</div>
  <label class="nl" for="svcNote">Notes</label><textarea id="svcNote" maxlength="2000" data-id="${esc(s.id)}" placeholder="Main location, curb box, obstacles…">${esc(r.note)}</textarea>
@@ -592,6 +606,7 @@ function openStreet(name,fit=true){
  const seg=(k,opts)=>`<div class="seg2" role="group">${opts.map(v=>`<button data-plan="${k}" data-v="${v}" class="${pl[k]===v?'on':''}" aria-pressed="${pl[k]===v}">${PLBL[k][v]}</button>`).join('')}</div>`;
  $('#sheet').innerHTML=`<div class="sh-top"><span class="ct">Street · ${[...new Set(items.map(s=>'Contract '+s.c))].join(', ')}</span><button class="x" data-act="close" aria-label="Close">×</button></div>
  <h2>${esc(name)}</h2><p class="grp">${items.length} services · ${items.filter(s=>seen(s.id)).length} looked at</p>${bar(items)}
+ ${(()=>{const L2=items.filter(x=>x.lat!=null),mid=L2[Math.floor(L2.length/2)];return mid?`<div class="acts"><a class="btn" href="${esc(gStreet(mid.lat,mid.lon))}" target="_blank" rel="noopener">Street View (middle of street)</a></div>`:''})()}
  <div class="lg" style="margin:10px 0">${SC.filter(k=>c[k]).map(k=>`<span class="dot" style="--c:var(--${k.toLowerCase()})"></span><span>${LBL[k]}</span><em>${c[k]}</em>`).join('')}</div>
  <h3 class="pl">Where is the water main?</h3><p class="note">Odd and even house numbers sit on opposite sides. Tap again to clear. If the main switches sides partway, tag the houses that differ on their own cards.</p>
  ${seg('loc',['road','lawn'])}${seg('side',pl.loc==='lawn'?['odd','even']:['odd','even','mid'])}${pl.loc==='road'?seg('dist',['lt8','ge8']):''}
@@ -619,6 +634,22 @@ function search(q){
  box.innerHTML=(nums.length?svH+stH:stH+svH)||'<p class="note" style="padding:8px 12px">No match</p>';
  box.hidden=false;
 }
+const f6=v=>Number(v).toFixed(6);
+const gStreet=(lat,lon)=>'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+f6(lat)+','+f6(lon);
+const gSat=(lat,lon)=>'https://www.google.com/maps/@?api=1&map_action=map&center='+f6(lat)+','+f6(lon)+'&zoom=20&basemap=satellite';
+const gDir=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+function showCtx(pt,lat,lon,s){
+ const el=$('#ctx');
+ el.innerHTML=(s?`<b>${esc(s.a)}</b>`:'<b>This spot</b>')+
+  `<a role="menuitem" href="${esc(gStreet(lat,lon))}" target="_blank" rel="noopener">Google Street View</a>`+
+  `<a role="menuitem" href="${esc(gSat(lat,lon))}" target="_blank" rel="noopener">Google Maps satellite</a>`+
+  (s?`<a role="menuitem" href="${esc(gDir(s.q))}" target="_blank" rel="noopener">Directions</a><button role="menuitem" type="button" data-ctxopen="${esc(s.id)}">Open the card</button>`:'');
+ el.hidden=false;
+ const W=el.parentElement.clientWidth,H=el.parentElement.clientHeight;
+ el.style.left=Math.max(8,Math.min(pt.x+6,W-el.offsetWidth-8))+'px';el.style.top=Math.max(8,Math.min(pt.y+6,H-el.offsetHeight-8))+'px';
+ const f=el.querySelector('a');if(f)f.focus({preventScroll:true});
+}
+const hideCtx=()=>{const el=$('#ctx');if(el)el.hidden=true};
 function meters(a,b){const k=Math.PI/180,x=(b[1]-a[1])*k*Math.cos((a[0]+b[0])/2*k),y=(b[0]-a[0])*k;return Math.round(6371000*Math.hypot(x,y))}
 function distTxt(m){const ft=m*3.281;return ft<1000?Math.round(ft/10)*10+' ft':(m/1609.34).toFixed(1)+' mi'}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},6000)}
@@ -626,20 +657,20 @@ const ICON_SAT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ICON_ME='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
 function addControls(){
  const C=L.Control.extend({options:{position:'topleft'},onAdd(){
-  const d=L.DomUtil.create('div','leaflet-bar');
-  d.innerHTML=`<button type="button" id="satBtn" aria-pressed="false" title="Satellite view" aria-label="Satellite view">${ICON_SAT}</button>`+
-   (canGPS?`<button type="button" id="meBtn" aria-pressed="false" title="Show my location" aria-label="Show my location">${ICON_ME}</button>`
-   :ON_CLAUDE?`<a class="mbtn" id="meLink" href="${GPS_URL}" target="_blank" rel="noopener" title="Open the GPS copy of this map here" aria-label="Open the GPS copy of this map here">${ICON_ME}</a>`:'');
+  const d=L.DomUtil.create('div','mctl');
+  d.innerHTML=`<div class="mseg" role="group" aria-label="Map style"><button type="button" data-base="map" class="on" aria-pressed="true">Map</button><button type="button" data-base="sat" aria-pressed="false">Satellite</button></div>`+
+   (canGPS?`<button type="button" class="mbtn2" id="meBtn" aria-pressed="false">${ICON_ME}<span>My location</span></button>`
+   :ON_CLAUDE?`<a class="mbtn2" id="meLink" href="${GPS_URL}" target="_blank" rel="noopener" title="claude.ai can't use GPS: this opens the GPS map at the same spot">${ICON_ME}<span>My location</span></a>`:'');
   L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d}});
  map.addControl(new C());
- $('#satBtn').addEventListener('click',()=>setSat(!S.sat));
+ document.querySelector('.mseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSat(b.dataset.base==='sat')});
  if($('#meBtn'))$('#meBtn').addEventListener('click',meClick);
  if($('#meLink')){const upd=()=>{const c=map.getCenter();$('#meLink').href=GPS_URL+'?v='+c.lat.toFixed(5)+','+c.lng.toFixed(5)+','+map.getZoom()};map.on('moveend',upd);upd()}
 }
 function setSat(on){
- S.sat=on;const b=$('#satBtn');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ S.sat=on;for(const b of document.querySelectorAll('.mseg button')){const o=(b.dataset.base==='sat')===on;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)}
  map.getContainer().classList.toggle('sat-on',on);
- if(on){sat.addTo(map);if(map.getZoom()<15)toast('Satellite photos show from closer in. Zoom in on a street.')}else sat.remove();
+ if(on)sat.addTo(map);else sat.remove();
  styleStreets();drawLabels();
 }
 function meClick(){
@@ -647,7 +678,7 @@ function meClick(){
  if(!ME.follow&&ME.pos){ME.follow=true;map.setView(ME.pos,Math.max(map.getZoom(),17));meBtnUI();return}
  stopGPS();
 }
-function meBtnUI(){const b=$('#meBtn');if(!b)return;b.classList.toggle('on',ME.on);b.setAttribute('aria-pressed',ME.on);b.title=!ME.on?'Show my location':ME.follow?'Stop showing my location':'Center on me'}
+function meBtnUI(){const b=$('#meBtn');if(!b)return;b.classList.toggle('on',ME.on);b.setAttribute('aria-pressed',ME.on);b.querySelector('span').textContent=!ME.on?'My location':ME.follow?'Following you':'Center on me';b.title=!ME.on?'Show my location':ME.follow?'Tap to stop showing your location':'Tap to center on you'}
 function startGPS(){
  ME.on=true;ME.follow=true;ME.first=true;meBtnUI();toast('Finding you…');
  ME.watch=navigator.geolocation.watchPosition(p=>{
@@ -707,7 +738,7 @@ function bind(){
  $('#q').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';search('')}if(e.key==='Enter'&&!$('#res').hidden){const f=$('#res button');if(f)f.click()}});
  $('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#res').hidden=true;$('#q').blur();
   if(b.dataset.st)openStreet(b.dataset.st);else openSvc(b.dataset.id)});
- document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#sheet').hidden)hideSheet();else if($('#panel').classList.contains('open'))closePanel()});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#ctx').hidden){hideCtx();return}if(!$('#sheet').hidden)hideSheet();else if($('#panel').classList.contains('open'))closePanel()});
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAll()});
  addEventListener('pagehide',flushAll);
  new MutationObserver(restyleAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -729,9 +760,10 @@ async function start(){
  map.createPane('pins');map.getPane('pins').style.zIndex=500;
  map.createPane('me');map.getPane('me').style.zIndex=560;map.getPane('me').style.pointerEvents='none';
  const lat=D.filter(s=>s.lat!=null).map(s=>s.lat),lon=D.filter(s=>s.lat!=null).map(s=>s.lon);
- sat=L.tileLayer('sat/{z}/{x}/{y}.jpg',{tileSize:1024,zoomOffset:-2,minZoom:14,maxZoom:20,minNativeZoom:15,maxNativeZoom:18,keepBuffer:1,
-  bounds:[[Math.min(...lat)-.004,Math.min(...lon)-.005],[Math.max(...lat)+.004,Math.max(...lon)+.005]],
-  errorTileUrl:'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='});
+ const GIF='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',SB=[[Math.min(...lat)-.006,Math.min(...lon)-.008],[Math.max(...lat)+.006,Math.max(...lon)+.008]];
+ sat=L.layerGroup([
+  L.tileLayer('satlo/{z}/{x}/{y}.jpg',{tileSize:1024,zoomOffset:-2,minZoom:11,maxZoom:20,minNativeZoom:12,maxNativeZoom:15,keepBuffer:1,bounds:[[SB[0][0]-.17,SB[0][1]-.21],[SB[1][0]+.17,SB[1][1]+.21]],errorTileUrl:GIF}),
+  L.tileLayer('sat/{z}/{x}/{y}.jpg',{tileSize:1024,zoomOffset:-2,minZoom:16,maxZoom:20,minNativeZoom:16,maxNativeZoom:18,keepBuffer:1,bounds:SB,errorTileUrl:GIF})]);
  rP=L.canvas({pane:'pins',padding:.3,tolerance:phone()?10:5});
  for(const w of W){const ll=[];for(let i=0;i<w.c.length;i+=2)ll.push([w.c[i],w.c[i+1]]);w.ll=ll;w.line=L.polyline(ll,{renderer:rS,interactive:false})}
  const order=[5,4,'cas',3,2,1,0];
@@ -740,11 +772,14 @@ async function start(){
   else if(w.k===o)w.line.addTo(map)}}
  for(const w of W){if(w.k>2||!w.n)continue;const t=short(w.n);for(let i=0;i<w.ll.length-1;i++)cands.push({t,a:w.ll[i],b:w.ll[i+1],k:w.k})}
  lc=document.createElement('canvas');lc.className='leaflet-zoom-hide';lp.appendChild(lc);lctx=lc.getContext('2d');
- for(const s of D){if(typeof s.lat!=='number'||typeof s.lon!=='number'){s.lat=null;continue}s.m=L.circleMarker([s.lat,s.lon],{renderer:rP});s.m.on('click',e=>{L.DomEvent.stopPropagation(e);openSvc(s.id,false)})}
+ for(const s of D){if(typeof s.lat!=='number'||typeof s.lon!=='number'){s.lat=null;continue}s.m=L.circleMarker([s.lat,s.lon],{renderer:rP});s.m.on('click',e=>{L.DomEvent.stopPropagation(e);hideCtx();openSvc(s.id,false)});s.m.on('contextmenu',e=>{L.DomEvent.stop(e);showCtx(e.containerPoint,s.lat,s.lon,s)})}
  halo=L.circleMarker([0,0],{renderer:rP,fill:false,weight:3,interactive:false});
  map.on('zoomend',()=>{styleStreets();for(const s of D)if(s.on)s.m.setRadius(R(map.getZoom()));if(halo)halo.setRadius(R(map.getZoom())+6)});
  map.on('moveend resize',drawLabels);map.on('dragstart',()=>{if(ME.follow){ME.follow=false;meBtnUI()}});map.on('zoomstart',()=>{lc.style.visibility='hidden'});
- map.on('click',()=>{if(!$('#sheet').hidden&&!S.street)hideSheet();$('#res').hidden=true});
+ map.on('click',()=>{if(!$('#ctx').hidden){hideCtx();return}if(!$('#sheet').hidden&&!S.street)hideSheet();$('#res').hidden=true});
+ map.on('contextmenu',e=>showCtx(e.containerPoint,e.latlng.lat,e.latlng.lng,null));
+ map.on('movestart zoomstart',hideCtx);
+ $('#ctx').addEventListener('click',e=>{const t=e.target.closest('a,button');if(!t)return;if(t.dataset.ctxopen){hideCtx();openSvc(t.dataset.ctxopen)}else setTimeout(hideCtx,50)});
  bind();addControls();
  map.fitBounds(D.filter(s=>s.lat!=null).map(s=>[s.lat,s.lon]),{padding:[24,24]});
  const v=new URLSearchParams(location.search).get('v');
